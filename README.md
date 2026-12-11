@@ -231,8 +231,8 @@ every knob: [docs/configuration.md](docs/configuration.md).
 ```bash
 cd bridge
 MOCK_TOKEN=secret python3 mock_mcp_server.py 8765 &          # fake PC
-PC_BRIDGE_URL=http://127.0.0.1:8765 PC_BRIDGE_TOKEN=secret python3 pc_bridge.py tools
-PC_BRIDGE_URL=http://127.0.0.1:8765 PC_BRIDGE_TOKEN=secret python3 pc_bridge.py screenshot --out /tmp/shot.png
+PC_BRIDGE_URL=http://127.0.0.1:8765 PC_BRIDGE_TOKEN=secret python3 op_call.py tools              # 109 tools
+PC_BRIDGE_URL=http://127.0.0.1:8765 PC_BRIDGE_TOKEN=secret python3 op_call.py call screenshot '{}'  # saves /tmp/shot-full.json
 ```
 
 ---

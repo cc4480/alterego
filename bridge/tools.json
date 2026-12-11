@@ -502,6 +502,73 @@
   }
  },
  {
+  "name": "desktop_state",
+  "description": "One call: windows, focused window, its UI elements, screenshot.",
+  "inputSchema": {
+   "properties": {
+    "include_screenshot": {
+     "type": "boolean",
+     "default": true,
+     "title": "Include Screenshot"
+    },
+    "scale": {
+     "type": "number",
+     "default": 0.5,
+     "title": "Scale"
+    },
+    "max_elements": {
+     "type": "integer",
+     "default": 25,
+     "title": "Max Elements"
+    }
+   },
+   "type": "object",
+   "title": "desktop_stateArguments"
+  }
+ },
+ {
+  "name": "wait_for",
+  "description": "Poll until target appears; found=false on timeout, never an error.",
+  "inputSchema": {
+   "properties": {
+    "kind": {
+     "type": "string",
+     "title": "Kind"
+    },
+    "target": {
+     "type": "string",
+     "title": "Target"
+    },
+    "window": {
+     "type": "string",
+     "default": "",
+     "title": "Window"
+    },
+    "control_type": {
+     "type": "string",
+     "default": "",
+     "title": "Control Type"
+    },
+    "timeout_s": {
+     "type": "number",
+     "default": 10.0,
+     "title": "Timeout S"
+    },
+    "interval_s": {
+     "type": "number",
+     "default": 0.5,
+     "title": "Interval S"
+    }
+   },
+   "required": [
+    "kind",
+    "target"
+   ],
+   "type": "object",
+   "title": "wait_forArguments"
+  }
+ },
+ {
   "name": "minimize_window",
   "description": "Minimize a window. Requires on-PC approval.",
   "inputSchema": {
@@ -1431,6 +1498,33 @@
   }
  },
  {
+  "name": "record_audio",
+  "description": "Record microphone audio to a WAV clip (1-30s). Always requires\napproval (always_ask); the audio is returned to the caller.",
+  "inputSchema": {
+   "properties": {
+    "duration_s": {
+     "type": "integer",
+     "default": 5,
+     "title": "Duration S"
+    },
+    "device": {
+     "anyOf": [
+      {
+       "type": "string"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Device"
+    }
+   },
+   "type": "object",
+   "title": "record_audioArguments"
+  }
+ },
+ {
   "name": "set_volume",
   "description": "Set master volume 0-100. Requires approval.",
   "inputSchema": {
@@ -1616,6 +1710,751 @@
    ],
    "type": "object",
    "title": "replay_sessionArguments"
+  }
+ },
+ {
+  "name": "server_reload",
+  "description": "Restart the bridge server via the supervisor (fresh code, same tunnel and tokens). Refuses when no supervisor is running. Requires approval.",
+  "inputSchema": {
+   "properties": {},
+   "type": "object",
+   "title": "server_reloadArguments"
+  }
+ },
+ {
+  "name": "supervisor_status",
+  "description": "Supervisor health: running, child pid, restarts, heartbeat age. No approval.",
+  "inputSchema": {
+   "properties": {},
+   "type": "object",
+   "title": "supervisor_statusArguments"
+  }
+ },
+ {
+  "name": "hot_reload",
+  "description": "Hot reload: status | enable | disable | trigger. Enable/disable/trigger require approval.",
+  "inputSchema": {
+   "properties": {
+    "action": {
+     "type": "string",
+     "title": "Action"
+    }
+   },
+   "required": [
+    "action"
+   ],
+   "type": "object",
+   "title": "hot_reloadArguments"
+  }
+ },
+ {
+  "name": "search_tools",
+  "description": "Find tools by keyword over names, docs, and groups \u2014 use this\ninstead of reading all tool schemas. Read-only, no approval.",
+  "inputSchema": {
+   "properties": {
+    "query": {
+     "type": "string",
+     "default": "",
+     "title": "Query"
+    },
+    "group": {
+     "type": "string",
+     "default": "",
+     "title": "Group"
+    },
+    "max_results": {
+     "type": "integer",
+     "default": 10,
+     "title": "Max Results"
+    },
+    "offset": {
+     "type": "integer",
+     "default": 0,
+     "title": "Offset"
+    }
+   },
+   "type": "object",
+   "title": "search_toolsArguments"
+  }
+ },
+ {
+  "name": "complete_arg",
+  "description": "Complete an argument value from live state: window titles or\nprofile-relative paths. Read-only, no approval.",
+  "inputSchema": {
+   "properties": {
+    "tool": {
+     "type": "string",
+     "title": "Tool"
+    },
+    "argument": {
+     "type": "string",
+     "title": "Argument"
+    },
+    "prefix": {
+     "type": "string",
+     "default": "",
+     "title": "Prefix"
+    },
+    "max_results": {
+     "type": "integer",
+     "default": 10,
+     "title": "Max Results"
+    }
+   },
+   "required": [
+    "tool",
+    "argument"
+   ],
+   "type": "object",
+   "title": "complete_argArguments"
+  }
+ },
+ {
+  "name": "elicit_input",
+  "description": "Ask a structured question with a pick-list instead of failing\nor guessing. Read-only, no approval.",
+  "inputSchema": {
+   "properties": {
+    "question": {
+     "type": "string",
+     "title": "Question"
+    },
+    "options": {
+     "items": {},
+     "type": "array",
+     "title": "Options"
+    },
+    "tool": {
+     "type": "string",
+     "default": "",
+     "title": "Tool"
+    },
+    "argument": {
+     "type": "string",
+     "default": "",
+     "title": "Argument"
+    },
+    "context": {
+     "type": "string",
+     "default": "",
+     "title": "Context"
+    }
+   },
+   "required": [
+    "question",
+    "options"
+   ],
+   "type": "object",
+   "title": "elicit_inputArguments"
+  }
+ },
+ {
+  "name": "answer_elicitation",
+  "description": "Answer a pending elicitation with one of its options.\nRead-only, no approval.",
+  "inputSchema": {
+   "properties": {
+    "elicitation_id": {
+     "type": "string",
+     "title": "Elicitation Id"
+    },
+    "choice": {
+     "type": "string",
+     "title": "Choice"
+    }
+   },
+   "required": [
+    "elicitation_id",
+    "choice"
+   ],
+   "type": "object",
+   "title": "answer_elicitationArguments"
+  }
+ },
+ {
+  "name": "list_elicitations",
+  "description": "Pending/answered/all elicitations, newest first. Read-only,\nno approval.",
+  "inputSchema": {
+   "properties": {
+    "status": {
+     "type": "string",
+     "default": "",
+     "title": "Status"
+    },
+    "limit": {
+     "type": "integer",
+     "default": 20,
+     "title": "Limit"
+    }
+   },
+   "type": "object",
+   "title": "list_elicitationsArguments"
+  }
+ },
+ {
+  "name": "watch_path",
+  "description": "Register a file to watch for changes. Read-only, no approval.",
+  "inputSchema": {
+   "properties": {
+    "path": {
+     "type": "string",
+     "title": "Path"
+    }
+   },
+   "required": [
+    "path"
+   ],
+   "type": "object",
+   "title": "watch_pathArguments"
+  }
+ },
+ {
+  "name": "unwatch_path",
+  "description": "Drop a watched file. Read-only, no approval.",
+  "inputSchema": {
+   "properties": {
+    "path": {
+     "type": "string",
+     "title": "Path"
+    }
+   },
+   "required": [
+    "path"
+   ],
+   "type": "object",
+   "title": "unwatch_pathArguments"
+  }
+ },
+ {
+  "name": "list_watches",
+  "description": "Registered watches with last fingerprints. Read-only, no\napproval.",
+  "inputSchema": {
+   "properties": {},
+   "type": "object",
+   "title": "list_watchesArguments"
+  }
+ },
+ {
+  "name": "poll_changes",
+  "description": "Change journal entries after a sequence cursor. Read-only,\nno approval.",
+  "inputSchema": {
+   "properties": {
+    "since_seq": {
+     "type": "integer",
+     "default": 0,
+     "title": "Since Seq"
+    },
+    "limit": {
+     "type": "integer",
+     "default": 50,
+     "title": "Limit"
+    }
+   },
+   "type": "object",
+   "title": "poll_changesArguments"
+  }
+ },
+ {
+  "name": "dashboard",
+  "description": "Bridge status summary for the MCP Apps widget (same data as\ntext for clients without Apps). Read-only, no approval.",
+  "inputSchema": {
+   "properties": {},
+   "type": "object",
+   "title": "dashboardArguments"
+  }
+ },
+ {
+  "name": "tool_finder",
+  "description": "Find tools by keyword \u2014 plain-name alias for search_tools.\nRead-only, no approval.",
+  "inputSchema": {
+   "properties": {
+    "query": {
+     "type": "string",
+     "default": "",
+     "title": "Query"
+    },
+    "group": {
+     "type": "string",
+     "default": "",
+     "title": "Group"
+    },
+    "max_results": {
+     "type": "integer",
+     "default": 10,
+     "title": "Max Results"
+    },
+    "offset": {
+     "type": "integer",
+     "default": 0,
+     "title": "Offset"
+    }
+   },
+   "type": "object",
+   "title": "tool_finderArguments"
+  }
+ },
+ {
+  "name": "mouse",
+  "description": "Mouse as one tool: operation move | click | scroll, args are the\nmember tool's args.",
+  "inputSchema": {
+   "properties": {
+    "operation": {
+     "type": "string",
+     "title": "Operation"
+    },
+    "args": {
+     "anyOf": [
+      {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Args"
+    }
+   },
+   "required": [
+    "operation"
+   ],
+   "type": "object",
+   "title": "mouseArguments"
+  }
+ },
+ {
+  "name": "keyboard",
+  "description": "Keyboard as one tool: operation type | hotkey | paste, args are\nthe member tool's args.",
+  "inputSchema": {
+   "properties": {
+    "operation": {
+     "type": "string",
+     "title": "Operation"
+    },
+    "args": {
+     "anyOf": [
+      {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Args"
+    }
+   },
+   "required": [
+    "operation"
+   ],
+   "type": "object",
+   "title": "keyboardArguments"
+  }
+ },
+ {
+  "name": "window",
+  "description": "Windows as one tool: operation list | active | focus | close |\nminimize | maximize, args are the member tool's args.",
+  "inputSchema": {
+   "properties": {
+    "operation": {
+     "type": "string",
+     "title": "Operation"
+    },
+    "args": {
+     "anyOf": [
+      {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Args"
+    }
+   },
+   "required": [
+    "operation"
+   ],
+   "type": "object",
+   "title": "windowArguments"
+  }
+ },
+ {
+  "name": "uia",
+  "description": "UI Automation as one tool: operation find | click | set_text,\nargs are the member tool's args.",
+  "inputSchema": {
+   "properties": {
+    "operation": {
+     "type": "string",
+     "title": "Operation"
+    },
+    "args": {
+     "anyOf": [
+      {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Args"
+    }
+   },
+   "required": [
+    "operation"
+   ],
+   "type": "object",
+   "title": "uiaArguments"
+  }
+ },
+ {
+  "name": "file",
+  "description": "Files as one tool: operation read | read_range | write | edit |\ndelete | list | copy | move | create_dir | info | search |\nsearch_names, args are the member tool's args. Write operations honor\ndry_run in args.",
+  "inputSchema": {
+   "properties": {
+    "operation": {
+     "type": "string",
+     "title": "Operation"
+    },
+    "args": {
+     "anyOf": [
+      {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Args"
+    }
+   },
+   "required": [
+    "operation"
+   ],
+   "type": "object",
+   "title": "fileArguments"
+  }
+ },
+ {
+  "name": "process",
+  "description": "Processes as one tool: operation list | kill, args are the member\ntool's args.",
+  "inputSchema": {
+   "properties": {
+    "operation": {
+     "type": "string",
+     "title": "Operation"
+    },
+    "args": {
+     "anyOf": [
+      {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Args"
+    }
+   },
+   "required": [
+    "operation"
+   ],
+   "type": "object",
+   "title": "processArguments"
+  }
+ },
+ {
+  "name": "browser",
+  "description": "Edge tab as one tool: operation snapshot | navigate | click |\nfill | eval, args are the member tool's args.",
+  "inputSchema": {
+   "properties": {
+    "operation": {
+     "type": "string",
+     "title": "Operation"
+    },
+    "args": {
+     "anyOf": [
+      {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Args"
+    }
+   },
+   "required": [
+    "operation"
+   ],
+   "type": "object",
+   "title": "browserArguments"
+  }
+ },
+ {
+  "name": "cdp",
+  "description": "Chrome CDP session as one tool: operation launch | connect |\ntargets | navigate | snapshot | click | type | evaluate | readback |\nclose, args are the member tool's args.",
+  "inputSchema": {
+   "properties": {
+    "operation": {
+     "type": "string",
+     "title": "Operation"
+    },
+    "args": {
+     "anyOf": [
+      {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Args"
+    }
+   },
+   "required": [
+    "operation"
+   ],
+   "type": "object",
+   "title": "cdpArguments"
+  }
+ },
+ {
+  "name": "clipboard",
+  "description": "Clipboard as one tool: operation get | set, args are the member\ntool's args.",
+  "inputSchema": {
+   "properties": {
+    "operation": {
+     "type": "string",
+     "title": "Operation"
+    },
+    "args": {
+     "anyOf": [
+      {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Args"
+    }
+   },
+   "required": [
+    "operation"
+   ],
+   "type": "object",
+   "title": "clipboardArguments"
+  }
+ },
+ {
+  "name": "exec",
+  "description": "Shell execution as one tool: operation shell | pwsh | background |\nstatus | cancel, args are the member tool's args.",
+  "inputSchema": {
+   "properties": {
+    "operation": {
+     "type": "string",
+     "title": "Operation"
+    },
+    "args": {
+     "anyOf": [
+      {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Args"
+    }
+   },
+   "required": [
+    "operation"
+   ],
+   "type": "object",
+   "title": "execArguments"
+  }
+ },
+ {
+  "name": "macro_record",
+  "description": "Record a named macro: 1-20 tool calls replayed as one call with\nmacro_replay. Steps run live on every replay. No approval dialog; replay gates.",
+  "inputSchema": {
+   "properties": {
+    "name": {
+     "type": "string",
+     "title": "Name"
+    },
+    "steps": {
+     "items": {},
+     "type": "array",
+     "title": "Steps"
+    }
+   },
+   "required": [
+    "name",
+    "steps"
+   ],
+   "type": "object",
+   "title": "macro_recordArguments"
+  }
+ },
+ {
+  "name": "macro_list",
+  "description": "Recorded macros, sorted by name, with their steps. No approval.",
+  "inputSchema": {
+   "properties": {},
+   "type": "object",
+   "title": "macro_listArguments"
+  }
+ },
+ {
+  "name": "macro_replay",
+  "description": "Replay a recorded macro as one call through the batch layer.\nOne approval covers all writes. Requires approval.",
+  "inputSchema": {
+   "properties": {
+    "name": {
+     "type": "string",
+     "title": "Name"
+    }
+   },
+   "required": [
+    "name"
+   ],
+   "type": "object",
+   "title": "macro_replayArguments"
+  }
+ },
+ {
+  "name": "macro_delete",
+  "description": "Delete a recorded macro. Fails loud on unknown names.\nNo approval dialog (owner-local record).",
+  "inputSchema": {
+   "properties": {
+    "name": {
+     "type": "string",
+     "title": "Name"
+    }
+   },
+   "required": [
+    "name"
+   ],
+   "type": "object",
+   "title": "macro_deleteArguments"
+  }
+ },
+ {
+  "name": "submit_job",
+  "description": "Submit a tool call as a background job; returns {job_id, state}\nimmediately. The tool executes on the PC whether or not the caller\nstays connected \u2014 poll job_status / job_result with the job_id.\nA resubmission with the same idempotency_key returns the existing\njob and never executes twice. `lineage` records where the request\ncame from: typed | relay | scheduled | agent (anything else is\njournaled as unattributed). While an ESTOP sentinel file sits in\nthe bridge data dir, submissions are still accepted and journaled\nbut no new job executes until the file is removed.",
+  "inputSchema": {
+   "properties": {
+    "tool": {
+     "type": "string",
+     "title": "Tool"
+    },
+    "args": {
+     "anyOf": [
+      {
+       "additionalProperties": true,
+       "type": "object"
+      },
+      {
+       "type": "null"
+      }
+     ],
+     "default": null,
+     "title": "Args"
+    },
+    "idempotency_key": {
+     "type": "string",
+     "default": "",
+     "title": "Idempotency Key"
+    },
+    "lineage": {
+     "type": "string",
+     "default": "",
+     "title": "Lineage"
+    }
+   },
+   "required": [
+    "tool"
+   ],
+   "type": "object",
+   "title": "submit_jobArguments"
+  }
+ },
+ {
+  "name": "job_status",
+  "description": "Job state + elapsed time + progress from the journal.\n\nWhile running, progress carries output bytes, stall age, and any\nmessage/current/total the tool reported via report_progress.",
+  "inputSchema": {
+   "properties": {
+    "job_id": {
+     "type": "string",
+     "title": "Job Id"
+    }
+   },
+   "required": [
+    "job_id"
+   ],
+   "type": "object",
+   "title": "job_statusArguments"
+  }
+ },
+ {
+  "name": "job_result",
+  "description": "Job result (when terminal) from the journal / blob store.",
+  "inputSchema": {
+   "properties": {
+    "job_id": {
+     "type": "string",
+     "title": "Job Id"
+    }
+   },
+   "required": [
+    "job_id"
+   ],
+   "type": "object",
+   "title": "job_resultArguments"
+  }
+ },
+ {
+  "name": "job_cancel",
+  "description": "Cancel a queued or running job; a running job's process tree is\nfenced (only that job's processes are killed).",
+  "inputSchema": {
+   "properties": {
+    "job_id": {
+     "type": "string",
+     "title": "Job Id"
+    }
+   },
+   "required": [
+    "job_id"
+   ],
+   "type": "object",
+   "title": "job_cancelArguments"
+  }
+ },
+ {
+  "name": "doctor_jobs",
+  "description": "Read-only jobs/infra health report: listener, tunnel, token,\njournal, and ESTOP state \u2014 every component that is not ok carries\nits one concrete fix. Never starts, stops, or changes anything.",
+  "inputSchema": {
+   "properties": {},
+   "type": "object",
+   "title": "doctor_jobsArguments"
   }
  }
 ]
