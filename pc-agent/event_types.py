@@ -25,7 +25,13 @@ def _v_session_paired(d):
 def _v_session_revoked(d):
     return (_req(d, "reason")
             + _enum(d, "reason", {"logout", "token_deleted",
-                                  "server_restart"}))
+                                  "server_restart",
+                                  # what server.py and oauth.py actually
+                                  # emit; without these the revocation
+                                  # events failed validation and were
+                                  # silently dropped from the log
+                                  "logout-all", "revoke-one",
+                                  "oauth-revoke"}))
 
 
 def _v_pairing_denied(d):
@@ -114,6 +120,19 @@ def _v_ws_disconnected(d):
     return _req(d, "client")
 
 
+def _v_oauth_client(d):
+    return _req(d, "client")
+
+
+def _v_oauth_client_rejected(d):
+    return _req(d, "reason")
+
+
+def _v_oauth_token_issued(d):
+    return (_req(d, "client", "grant")
+            + _enum(d, "grant", {"authorization_code", "refresh_token"}))
+
+
 VALIDATORS = {
     "SessionPaired": _v_session_paired,
     "SessionRevoked": _v_session_revoked,
@@ -134,6 +153,13 @@ VALIDATORS = {
     "ElicitationAnswered": _v_elicitation_answered,
     "WsConnected": _v_ws_connected,
     "WsDisconnected": _v_ws_disconnected,
+    # OAuth sign-in for custom connectors (oauth.py). Tokens are never
+    # logged: "client" is a fingerprint of the registered client id.
+    "OAuthClientRegistered": _v_oauth_client,
+    "OAuthClientRejected": _v_oauth_client_rejected,
+    "OAuthConsentGranted": _v_oauth_client,
+    "OAuthConsentDenied": _v_oauth_client,
+    "OAuthTokenIssued": _v_oauth_token_issued,
 }
 
 VALID_EVENT_TYPES = frozenset(VALIDATORS)

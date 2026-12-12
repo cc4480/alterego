@@ -44,6 +44,7 @@ import approval
 import auth
 import events
 import hooks
+import oauth
 import toolcall
 from dashboard_ui import DASHBOARD_HTML, DASHBOARD_URI
 from mcp.types import ToolAnnotations
@@ -339,32 +340,51 @@ def _clear_session_token() -> None:
 
 
 class BearerAuth(BaseHTTPMiddleware):
+    """Every route except the public ones needs a bearer token: either a
+    paired session token (/pair) or a live OAuth access token (oauth.py,
+    only when PC_BRIDGE_PUBLIC_URL is set)."""
+
+    _PUBLIC = ("/health", "/pair", "/chat")
+
     def __init__(self, app):
         super().__init__(app)
 
+    @staticmethod
+    def _is_public(path: str) -> bool:
+        if path in BearerAuth._PUBLIC:
+            return True
+        if oauth.public_url() is None:
+            return False
+        return (path in oauth.PUBLIC_PATHS
+                or path.startswith(oauth.PUBLIC_PATH_PREFIXES))
+
     async def dispatch(self, request, call_next):
-        if request.url.path in ("/health", "/pair", "/chat"):
+        if self._is_public(request.url.path):
             return await call_next(request)
         auth = request.headers.get("authorization", "")
+        presented = auth[7:] if auth[:7].lower() == "bearer " else ""
         tokens = _load_session_tokens()
-        valid = any(
-            secrets.compare_digest(auth, f"Bearer {t}") for t in tokens
-        )
-        if valid:
+        matched = next((t for t in tokens
+                        if secrets.compare_digest(auth, f"Bearer {t}")),
+                       None)
+        if matched is not None:
             # Attribute this request's events to the presenting token
             # (toolcall falls back to the token file when unset).
-            matched = next(t for t in tokens
-                           if secrets.compare_digest(auth, f"Bearer {t}"))
             ctx_token = toolcall.set_request_session_token(matched)
-            try:
-                return await call_next(request)
-            finally:
-                toolcall.reset_request_session(ctx_token)
-        # NOTE: the tail below is now reached only when not valid; the
-        # final return is unreachable but kept as the original tail.
-        if not valid:
-            return JSONResponse({"error": "unauthorized"}, status_code=401)
-        return await call_next(request)
+        else:
+            rec = (oauth.access_record(presented)
+                   if oauth.public_url() is not None else None)
+            if rec is None:
+                headers = ({"WWW-Authenticate": oauth.www_authenticate()}
+                           if oauth.public_url() is not None else None)
+                return JSONResponse({"error": "unauthorized"},
+                                    status_code=401, headers=headers)
+            ctx_token = toolcall.set_request_session_fp(
+                oauth.client_fingerprint(rec["client_id"]))
+        try:
+            return await call_next(request)
+        finally:
+            toolcall.reset_request_session(ctx_token)
 
 
 def _pair_ip_allowed(request: Request) -> bool:
@@ -445,8 +465,10 @@ async def _pair(request: Request):
 
 
 async def _logout(request: Request):
-    """POST /logout (bearer token required) -> revokes ALL sessions now."""
+    """POST /logout (bearer token required) -> revokes ALL sessions now,
+    paired tokens and OAuth grants alike."""
     _clear_session_token()
+    oauth.clear_all()
     events.append("SessionRevoked", {"reason": "logout-all"})
     return JSONResponse({"ok": True})
 
@@ -456,6 +478,11 @@ async def _revoke(request: Request):
     auth = request.headers.get("authorization", "")
     my_token = auth[7:] if auth.startswith("Bearer ") else ""
     revoked = _revoke_session_token(my_token) if my_token else False
+    if not revoked:
+        rec = oauth.access_record(my_token)
+        if rec is not None:
+            oauth.revoke_client_grant(rec["client_id"])
+            revoked = True
     events.append("SessionRevoked", {"reason": "revoke-one",
                                     "revoked": revoked})
     return JSONResponse({"ok": True, "revoked": revoked})
@@ -660,6 +687,32 @@ def _emit_server_started():
     return started
 
 
+def build_app():
+    """The ASGI app: MCP at /mcp plus the bridge's own routes."""
+    # The SDK auto-enables DNS-rebinding protection for localhost servers,
+    # which 421s any Host header that isn't localhost — including our
+    # Cloudflare tunnel hostname (random per session, can't be allowlisted).
+    # Disabled here: the server binds 127.0.0.1-only, every route (except
+    # /health and /pair) requires the session bearer token, and the tunnel
+    # is user-initiated. The bearer token, not the Host header, is the
+    # real authentication.
+    app = mcp.streamable_http_app(
+        transport_security=TransportSecuritySettings(
+            enable_dns_rebinding_protection=False
+        )
+    )
+    app.routes.append(Route("/health", _health))
+    app.routes.append(Route("/chat", _chat_page))
+    app.routes.append(Route("/pair", _pair, methods=["POST"]))
+    app.routes.append(Route("/logout", _logout, methods=["POST"]))
+    app.routes.append(Route("/revoke", _revoke, methods=["POST"]))
+    app.routes.append(WebSocketRoute("/ws", _ws_relay))
+    _provider, oauth_routes = oauth.build_routes(_pairing)
+    app.routes.extend(oauth_routes)
+    app.add_middleware(BearerAuth)
+    return app
+
+
 def main():
     _refresh_pairing_code()
     threading.Thread(target=_pairing_refresher, daemon=True).start()
@@ -686,27 +739,12 @@ def main():
             print("!!!  dontask confirmation FAILED - staying in dontask mode !!!")
             print("!!!  (fallback to dialog mode is disabled on this bridge)  !!!")
             print("!" * 68)
-    # The SDK auto-enables DNS-rebinding protection for localhost servers,
-    # which 421s any Host header that isn't localhost — including our
-    # Cloudflare tunnel hostname (random per session, can't be allowlisted).
-    # Disabled here: the server binds 127.0.0.1-only, every route (except
-    # /health and /pair) requires the session bearer token, and the tunnel
-    # is user-initiated. The bearer token, not the Host header, is the
-    # real authentication.
-    app = mcp.streamable_http_app(
-        transport_security=TransportSecuritySettings(
-            enable_dns_rebinding_protection=False
-        )
-    )
-    app.routes.append(Route("/health", _health))
-    app.routes.append(Route("/chat", _chat_page))
-    app.routes.append(Route("/pair", _pair, methods=["POST"]))
-    app.routes.append(Route("/logout", _logout, methods=["POST"]))
-    app.routes.append(Route("/revoke", _revoke, methods=["POST"]))
-    app.routes.append(WebSocketRoute("/ws", _ws_relay))
-    app.add_middleware(BearerAuth)
+    app = build_app()
 
     print(f"pc-mcp-bridge listening on http://{HOST}:{PORT} (loopback only)")
+    if oauth.public_url() is not None:
+        print(f"connector URL (OAuth sign-in on): {oauth.resource_url()}")
+        print("  approve a new client by typing the pairing code above")
     print("tunnel:  cloudflared tunnel --url http://127.0.0.1:8765")
     print()
     mode = approval.get_permission_mode()

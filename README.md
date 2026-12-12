@@ -142,6 +142,11 @@ pinned to `mcp<2` will break one side or the other. Full walkthrough —
 autostart, watchdog, permissions postures:
 [docs/setup.md](docs/setup.md).
 
+**Claude as a custom connector:** set `PC_BRIDGE_PUBLIC_URL` to your
+tunnel's public address and add `…/mcp` in Claude; sign-in uses the
+pairing code. Steps (Tailscale Funnel or the Cloudflare tunnel):
+[docs/connector.md](docs/connector.md).
+
 **Operator (any MCP client, or the bundled CLI):**
 
 ```bash
