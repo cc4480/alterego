@@ -22,18 +22,8 @@ pytest.importorskip("mcp")
 
 
 def _build_app():
-    from starlette.routing import Route, WebSocketRoute
-    app = server.mcp.streamable_http_app(
-        transport_security=server.TransportSecuritySettings(
-            enable_dns_rebinding_protection=False))
-    app.routes.append(Route("/health", server._health))
-    app.routes.append(Route("/chat", server._chat_page))
-    app.routes.append(Route("/pair", server._pair, methods=["POST"]))
-    app.routes.append(Route("/logout", server._logout, methods=["POST"]))
-    app.routes.append(Route("/revoke", server._revoke, methods=["POST"]))
-    app.routes.append(WebSocketRoute("/ws", server._ws_relay))
-    app.add_middleware(server.BearerAuth)
-    return app
+    # The real builder main() uses, so this test can't drift from it.
+    return server.build_app()
 
 
 def test_app_builds_without_router_on_startup():

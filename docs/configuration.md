@@ -19,6 +19,8 @@ restart the server after changing them.
 | `EVENT_LOG_ENABLED` | `0` disables | Emergency rollback: skip all event-log writes |
 | `PC_BRIDGE_MEMORY_DIR` | path | Where `memory_recall` searches (default `%APPDATA%\pc-mcp-bridge\memory\`) |
 | `PC_BRIDGE_PROFILE_ROOT` | path | Root the read tools are confined to (default `%USERPROFILE%`) |
+| `PC_BRIDGE_PUBLIC_URL` | `https://…` (unset = off) | Turns on OAuth sign-in for custom connectors (Claude and other MCP clients). The public HTTPS origin of your tunnel, no path. The connector URL is this plus `/mcp`. See [connector.md](connector.md) |
+| `PC_BRIDGE_OAUTH_REDIRECTS` | comma-separated URIs | Extra OAuth redirect URIs to allow at client registration, beyond Claude's callback and loopback addresses |
 | `SEARXNG_URL` | base URL | Enables the SearXNG backend for `web_search` |
 | `PC_BRIDGE_VERSION` | string | Version string reported in the `ServerStarted` event when no git checkout is available |
 | `PC_BRIDGE_HOST` / `PC_BRIDGE_PORT` | `127.0.0.1` / `8765` | Where the job layer's doctor report probes for the listener. The server's own bind is fixed in `server.py` — these only aim the check |
