@@ -39,7 +39,7 @@ E = os.environ
 LIB = pathlib.Path(E.get("MB_LIB", "/home/celos/Desktop/unified-codemode-protocol-harness/codemode-plugin/scripts/library"))
 genre = E["MB_GENRE"]
 gdir = LIB / genre
-files = sorted(gdir.glob("*.sh")) if gdir.is_dir() else sorted(LIB.glob(genre + "*.sh"))
+files = (sorted(gdir.glob("*.sh")) or sorted(gdir.rglob("*.sh"))) if gdir.is_dir() else sorted(LIB.glob(genre + "*.sh"))
 if not files:
     print(f"RECEIPT mega-batch verdict=FAIL reason=genre-not-found genre={genre}")
     sys.exit(2) if False else None
