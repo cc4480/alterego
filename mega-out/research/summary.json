@@ -1,0 +1,13 @@
+{
+ "genre": "research",
+ "available": 2004,
+ "safe_selected": 0,
+ "ran": 0,
+ "pass": 0,
+ "fail": 0,
+ "skipped_tier": 2004,
+ "limit": 6,
+ "live": false,
+ "target": "(script default)",
+ "seconds": 0.0
+}

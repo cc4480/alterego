@@ -1,0 +1,6 @@
+{"script": "app-cli-tool-node-pagination-audit.sh", "rc": 0, "seconds": 0.54, "receipt": "RECEIPT task=app-cli-tool-node-pagination-audit verdict=DONE path=/tmp/app-cli-tool-node-pagination-audit-demo files=11 seconds=0"}
+{"script": "app-admin-dashboard-auth-audit.sh", "rc": 0, "seconds": 0.57, "receipt": "RECEIPT task=app-admin-dashboard-auth-audit verdict=DONE path=/tmp/app-admin-dashboard-auth-audit-demo files=11 seconds=0"}
+{"script": "app-electron-desktop-crud-audit.sh", "rc": 0, "seconds": 0.6, "receipt": "RECEIPT task=app-electron-desktop-crud-audit verdict=DONE path=/tmp/app-electron-desktop-crud-audit-demo files=11 seconds=0"}
+{"script": "app-phoenix-liveview-pagination-audit.sh", "rc": 0, "seconds": 0.67, "receipt": "RECEIPT task=app-phoenix-liveview-pagination-audit verdict=DONE path=. seconds=0"}
+{"script": "app-rust-axum-api-crud-audit.sh", "rc": 0, "seconds": 0.68, "receipt": "RECEIPT task=app-rust-axum-api-crud-audit verdict=DONE path=/tmp/app-rust-axum-api-crud-audit-demo files=11 seconds=0"}
+{"script": "app-grpc-service-auth-audit.sh", "rc": 0, "seconds": 1.84, "receipt": "RECEIPT task=app-grpc-service-auth-audit verdict=DONE path=. seconds=2"}

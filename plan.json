@@ -1,0 +1,6 @@
+{"tasks":[
+ {"subject":"checker: crawl4ai lane live","description":"Run bash tools/local-web/datamatrix.sh https://example.com --depth 0 --max-pages 1 --engine crawl4ai --types version,year in /home/celos/alterego. Report RECEIPT line verbatim, engine field, snapshot path. No edits."},
+ {"subject":"checker: scrapy lane live","description":"Run bash tools/local-web/datamatrix.sh https://example.com --depth 0 --max-pages 2 --engine scrapy --types version,year in /home/celos/alterego. Report RECEIPT verbatim + any error. No edits."},
+ {"subject":"checker: firecrawl and auto lanes","description":"Run datamatrix --engine firecrawl on https://example.com (expect honest not-configured error page EngineUnavailable) and --engine auto. Report both RECEIPT/error lines verbatim. No edits."},
+ {"subject":"builder: copy engine modules to plugin","description":"Copy tools/local-web/engines.py tools/local-web/crawl4ai_runner.py tools/local-web/scrapy_spider.py into codemode-plugin/scripts/library/research/ (path /home/celos/Desktop/unified-codemode-protocol-harness/codemode-plugin/scripts/library/research/). sha256 compare workspace vs plugin copies, report all MATCH/DIFF."}
+]}

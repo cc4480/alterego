@@ -1,0 +1,6 @@
+{"script": "cybersecurity-apparmor-selinux-home-baseline.sh", "rc": 0, "seconds": 0.91, "receipt": "RECEIPT task=cybersecurity-apparmor-selinux-home-baseline verdict=DONE probes=22 seconds=1"}
+{"script": "cybersecurity-log-auth-review-home-baseline.sh", "rc": 0, "seconds": 1.01, "receipt": "RECEIPT task=cybersecurity-log-auth-review-home-baseline verdict=DONE probes=22 seconds=1"}
+{"script": "cybersecurity-firmware-boot-posture-system-inventory.sh", "rc": 0, "seconds": 1.16, "receipt": "RECEIPT task=cybersecurity-firmware-boot-posture-system-inventory verdict=DONE probes=22 seconds=1"}
+{"script": "cybersecurity-systemd-services-system-inventory.sh", "rc": 0, "seconds": 3.03, "receipt": "RECEIPT task=cybersecurity-systemd-services-system-inventory verdict=DONE probes=22 seconds=3"}
+{"script": "cybersecurity-dependency-audit-var-exposure.sh", "rc": 0, "seconds": 5.4, "receipt": "RECEIPT task=cybersecurity-dependency-audit-var-exposure verdict=DONE probes=22 seconds=5"}
+{"script": "cybersecurity-remote-access-tools-var-exposure.sh", "rc": 0, "seconds": 5.4, "receipt": "RECEIPT task=cybersecurity-remote-access-tools-var-exposure verdict=DONE probes=22 seconds=5"}

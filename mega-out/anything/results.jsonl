@@ -1,0 +1,6 @@
+{"script": "anything-cli-bridge-cli-hub-list.sh", "rc": 1, "seconds": 7.67, "receipt": "RECEIPT task=anything-cli-bridge-cli-hub-list verdict=FAIL tool=cli-bridge.cli_hub_list rc=2 inner_ok=none bytes=231 sha256=3e20da906fe617ba0c75e68c9d25d37cc9fa3acdbe819fb995ecc0842f1fff4b seconds=8"}
+{"script": "anything-binbridge-binary-help.sh", "rc": -99, "seconds": 8.01, "receipt": "TIMEOUT>8s"}
+{"script": "anything-api-anything-get-job.sh", "rc": -99, "seconds": 8.01, "receipt": "TIMEOUT>8s"}
+{"script": "anything-cli-bridge-osint-list.sh", "rc": -99, "seconds": 8.01, "receipt": "TIMEOUT>8s"}
+{"script": "anything-parrot-meta-search.sh", "rc": -99, "seconds": 8.01, "receipt": "TIMEOUT>8s"}
+{"script": "anything-craft-anything-core-evidence-show.sh", "rc": -99, "seconds": 8.01, "receipt": "TIMEOUT>8s"}

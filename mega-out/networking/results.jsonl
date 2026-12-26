@@ -1,0 +1,6 @@
+{"script": "net-arp-neighbors-all-arp-cmd-brief.sh", "rc": 0, "seconds": 1.06, "receipt": "RECEIPT task=net-arp-neighbors-all-arp-cmd-brief verdict=DONE target=127.0.0.1 probes=24 seconds=1"}
+{"script": "net-established-conns-udp-peers-full.sh", "rc": 0, "seconds": 1.12, "receipt": "RECEIPT task=net-established-conns-udp-peers-full verdict=DONE target=127.0.0.1 probes=24 seconds=1"}
+{"script": "net-iface-stats-drops-rates-brief.sh", "rc": 0, "seconds": 1.29, "receipt": "RECEIPT task=net-iface-stats-drops-rates-brief verdict=DONE target=127.0.0.1 probes=24 seconds=1"}
+{"script": "net-ssh-client-net-ssh-jump-ssh-known-hosts-brief.sh", "rc": 0, "seconds": 1.35, "receipt": "RECEIPT task=net-ssh-client-net-ssh-jump-ssh-known-hosts-brief verdict=DONE target=127.0.0.1 probes=24 seconds=2"}
+{"script": "net-net-journal-journal-kernel-link-journal-etc-systemd-brief.sh", "rc": 0, "seconds": 1.55, "receipt": "RECEIPT task=net-net-journal-journal-kernel-link-journal-etc-systemd-brief verdict=DONE target=127.0.0.1 probes=24 seconds=2"}
+{"script": "net-ping-loopback-subnet-count3-full.sh", "rc": 0, "seconds": 2.69, "receipt": "RECEIPT task=net-ping-loopback-subnet-count3-full verdict=DONE target=127.0.0.1 probes=24 seconds=3"}

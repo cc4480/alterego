@@ -1,0 +1,13 @@
+{
+ "genre": "cybersecurity",
+ "available": 2001,
+ "safe_selected": 2000,
+ "ran": 6,
+ "pass": 6,
+ "fail": 0,
+ "skipped_tier": 1,
+ "limit": 6,
+ "live": false,
+ "target": "(script default)",
+ "seconds": 5.42
+}

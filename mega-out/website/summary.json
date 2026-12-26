@@ -1,0 +1,13 @@
+{
+ "genre": "website",
+ "available": 2000,
+ "safe_selected": 750,
+ "ran": 6,
+ "pass": 6,
+ "fail": 0,
+ "skipped_tier": 1250,
+ "limit": 6,
+ "live": false,
+ "target": "/tmp",
+ "seconds": 6.87
+}
