@@ -1,0 +1,12 @@
+{"tasks":[
+ {"tool":"batch.script.local-web-agent-search","args":{"args":["--limit","5","--fetch","2","entity resolution deduplication canonical records"]}},
+ {"tool":"batch.script.local-web-agent-search","args":{"args":["--limit","3","--links-only","site:python.org asyncio tutorial"]}},
+ {"tool":"batch.script.local-web-instant-search","args":{"args":["--limit","3","python3 ripe release"]}},
+ {"tool":"batch.script.local-web-research-full","args":{"args":["--limit","2","--crawl-depth","0","entity resolution tools"]}},
+ {"tool":"batch.script.local-web-fetch-markdown","args":{"args":["https://example.com","--max-chars","300"]}},
+ {"tool":"batch.script.local-web-data-hunt","args":{"args":["https://www.python.org/downloads/","--depth","0","--max-pages","1","--types","version,year"]}},
+ {"tool":"batch.script.local-web-datamatrix","args":{"args":["--search","python framework pricing","--limit","2","--depth","0","--max-pages","2"]}},
+ {"tool":"batch.script.local-web-open-local","args":{"args":["--browser","echo","https://example.com"]}},
+ {"tool":"batch.script.local-web-browser-search","args":{"args":["--limit","2","python3 ripe"]}},
+ {"tool":"batch.script.local-web-data-hunt","args":{"args":["https://example.com","--depth","0","--types","pin,key,hash"]}}
+]}

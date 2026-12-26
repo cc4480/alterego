@@ -1,0 +1,17 @@
+{
+  "kit": "local-web mega-task kit",
+  "principle": "thin orchestrators: each merge script delegates to existing library tools by path, caps every output (tail/head/JSON summary), ends with ONE receipt line. No duplicated tool logic, nothing huge is ever printed inline.",
+  "merges": {
+    "website-minute": "library website-* scaffold/check + creation-check + optional localhost preview; 88 lines / 5.6KB",
+    "recon-matrix": "agent-search -> datamatrix snapshot -> data-hunt -> summary.json; 66 lines / 4.0KB",
+    "audit-full": "website-creation-check + HTTP header/robots snapshot; 67 lines / 2.8KB"
+  },
+  "building_blocks": {
+    "search": "local-web-agent-search (SearXNG cse merged rerank, <1-4s)",
+    "crawl": "local-web-advanced-crawl + engines lanes (html/crawl4ai/jina/trafilatura/firecrawl/scrapy)",
+    "extract": "local-web-data-hunt + datamatrix (typed masked extraction, snapshots/diff/watch)",
+    "templates": "library/website/website-*: check|scaffold modes, no-overwrite",
+    "checks": "library/website-creation-check.sh, app-creation/*-{scaffold,build,lint,test,audit}.sh"
+  },
+  "output_budget": "receipts only in stdout summaries; full artifacts to files (snapshots, summary.json, findings txt); logs tailed, never dumped"
+}

@@ -1,0 +1,4 @@
+.venv-crawler/
+matrix-data/
+__pycache__/
+*.pyc

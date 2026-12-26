@@ -1,0 +1,60 @@
+DATA-HUNT FINDINGS REPORT (all sensitive values redacted)
+generated: 2026-12-26T12:33:44.568683+00:00
+seed: http://127.0.0.1:8897/
+pages: 1  findings: 18
+counts: card=1, hash=1, key=6, pin=4, ssn=1, token=5
+
+1. [pin] PIN(len=4)#1
+   source: http://127.0.0.1:8897/
+   context: user0 pin: PIN-REDACTED
+2. [pin] PIN(len=4)#2
+   source: http://127.0.0.1:8897/
+   context: user1 pin: PIN-REDACTED
+3. [pin] PIN(len=4)#3
+   source: http://127.0.0.1:8897/
+   context: user2 pin: PIN-REDACTED
+4. [pin] PIN(len=4)#4
+   source: http://127.0.0.1:8897/
+   context: user3 pin: PIN-REDACTED
+5. [key] sk-...Y0 (len=35)
+   source: http://127.0.0.1:8897/
+   context: api_key: sk-...Y0 (len=35)
+6. [key] sk-...Y1 (len=35)
+   source: http://127.0.0.1:8897/
+   context: api_key: sk-...Y1 (len=35)
+7. [key] sk-...Y2 (len=35)
+   source: http://127.0.0.1:8897/
+   context: api_key: sk-...Y2 (len=35)
+8. [key] sk-...Y3 (len=35)
+   source: http://127.0.0.1:8897/
+   context: api_key: sk-...Y3 (len=35)
+9. [key] Fa...s0 (len=9)
+   source: http://127.0.0.1:8897/
+   context: password: Fa...s0 (len=9)!xyz
+10. [key] Fa...s1 (len=9)
+   source: http://127.0.0.1:8897/
+   context: password: Fa...s1 (len=9)!xyz
+11. [token] sk-...Y0 (len=35)
+   source: http://127.0.0.1:8897/
+   context: api_key: sk-...Y0 (len=35)
+12. [token] sk-...Y1 (len=35)
+   source: http://127.0.0.1:8897/
+   context: api_key: sk-...Y1 (len=35)
+13. [token] sk-...Y2 (len=35)
+   source: http://127.0.0.1:8897/
+   context: api_key: sk-...Y2 (len=35)
+14. [token] sk-...Y3 (len=35)
+   source: http://127.0.0.1:8897/
+   context: api_key: sk-...Y3 (len=35)
+15. [token] b8...74 (len=64)
+   source: http://127.0.0.1:8897/
+   context: digest sha256-or-sha3-fast(len=64)
+16. [card] Visa ****1111
+   source: http://127.0.0.1:8897/
+   context: card Visa ****1111 ssn ***-**-6789
+17. [ssn] ***-**-6789
+   source: http://127.0.0.1:8897/
+   context: card Visa ****1111 ssn ***-**-6789
+18. [hash] sha256-or-sha3-fast(len=64)
+   source: http://127.0.0.1:8897/
+   context: digest sha256-or-sha3-fast(len=64)

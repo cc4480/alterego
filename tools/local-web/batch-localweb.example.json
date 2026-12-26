@@ -1,0 +1,5 @@
+{"tasks":[
+ {"tool":"batch.script.local-web-agent-search","args":{"args":["--limit","2","--links-only","python asyncio tutorial"]}},
+ {"tool":"batch.script.local-web-data-hunt","args":{"args":["https://example.com","--depth","0","--types","pin"]}},
+ {"tool":"batch.script.local-web-fetch-markdown","args":{"args":["https://example.com","--max-chars","200"]}}
+]}
