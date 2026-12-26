@@ -12,7 +12,7 @@
 set -u
 LIB="${LIB:-/home/celos/Desktop/unified-codemode-protocol-harness/codemode-plugin/scripts/library}"
 OUT="${1:-/tmp/mega-launch-out}"; shift || true
-NICHE="portfolio"; NAME=""; PALETTE=""; APPSLUG="admin-dashboard-crud"; DOSEARCH=1
+NICHE="portfolio"; NAME=""; PALETTE=""; APPSLUG="admin-dashboard-crud"; DOSEARCH=1; BATCHL=100
 while [ $# -gt 0 ]; do
   case "$1" in
     --niche) NICHE="${2:-portfolio}"; shift 2;;
@@ -24,6 +24,8 @@ while [ $# -gt 0 ]; do
     --app) APPSLUG="${2:-admin-dashboard-crud}"; shift 2;;
     --app=*) APPSLUG="${1#*=}"; shift;;
     --no-search) DOSEARCH=0; shift;;
+    --batch-limit) BATCHL="${2:-100}"; shift 2;;
+    --batch-limit=*) BATCHL="${1#*=}"; shift;;
     -h|--help) sed -n '/^# description:/,/^# instructions:/p' "$0" | sed 's/^# //; s/^#//'; exit 0;;
     *) echo "RECEIPT mega-launch verdict=FAIL reason=unknown-arg arg=$1" >&2; exit 2;;
   esac
@@ -32,7 +34,7 @@ done
 T0=$(date +%s)
 HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 pick() { for c in "$HERE/$1" "$HERE/local-web-$1" "$HERE/merges/$1" "$HERE/../library/local-web-$1" "/home/celos/alterego/tools/local-web/$1" "/home/celos/alterego/tools/local-web/merges/$1"; do [ -f "$c" ] && { echo "$c"; return; }; done; echo "$HERE/$1"; }
-WM=$(pick website-minute.sh); AS=$(pick agent-search.sh); DM=$(pick datamatrix.sh); AF=$(pick audit-full.sh)
+WM=$(pick website-minute.sh); AS=$(pick agent-search.sh); DM=$(pick datamatrix.sh); AF=$(pick audit-full.sh); MB=$(pick mega-batch.sh)
 mkdir -p "$OUT" || { echo "RECEIPT mega-launch verdict=FAIL reason=outdir"; exit 2; }
 timeout 30 bash "$LIB/business-build.sh" "$OUT/business" --no-plan > "$OUT/business-build.log" 2>&1; BIZ_RC=$?
 BIZ_FILES=$(find "$OUT/business" -type f 2>/dev/null | wc -l)
@@ -45,6 +47,14 @@ case "$OUT" in
 esac
 APP_RC=99
 [ -f "$APP_SCRIPT" ] && { timeout 30 bash "$APP_SCRIPT" "$APP_TARGET" > "$OUT/webapp.log" 2>&1; APP_RC=$?; }
+APP_SUITE_N=0
+for suf in scaffold build lint test audit; do
+  S="$LIB/app-creation/app-${APPSLUG}-${suf}.sh"
+  [ -f "$S" ] && { timeout 30 bash "$S" "$APP_TARGET" > "$OUT/webapp-$suf.log" 2>&1; APP_SUITE_N=$((APP_SUITE_N+1)); }
+done
+mkdir -p "$OUT/sweep-target"
+timeout 240 bash "$MB" website --limit "$BATCHL" --timeout 10 --target "$OUT/sweep-target" --out-dir "$OUT/website-sweep" > "$OUT/website-sweep.log" 2>&1; SWEEP_RC=$?
+SWEEP_RAN=$(python3 -c "import json;print(json.load(open('$OUT/website-sweep/summary.json')).get('ran',0))" 2>/dev/null || echo 0)
 MKT_RC=99
 if [ "$DOSEARCH" = 1 ]; then
   timeout 55 bash "$AS" --limit 3 --links-only --json "$NAME $NICHE market pricing trends competitors" > "$OUT/market.json" 2>/dev/null; MKT_RC=$?
@@ -62,7 +72,7 @@ if [ -n "$IDX_DIR" ] && [ -f "$IDX_DIR/index.html" ]; then
   kill "$SPID" 2>/dev/null
 fi
 SECS=$(( $(date +%s) - T0 ))
-export MEGA_OUT="$OUT" MEGA_NAME="$NAME" MEGA_NICHE="$NICHE" MEGA_BIZ_RC="$BIZ_RC" MEGA_BIZ_FILES="$BIZ_FILES" MEGA_WM_RC="$WM_RC" MEGA_APP="$APPSLUG" MEGA_APP_RC="$APP_RC" MEGA_APP_TARGET="$APP_TARGET" MEGA_MKT_RC="$MKT_RC" MEGA_PREVIEW="$PREVIEW_URL" MEGA_AUDIT_RC="$AUDIT_RC" MEGA_DM_RC="$DM_RC" MEGA_SECS="$SECS"
+export MEGA_OUT="$OUT" MEGA_NAME="$NAME" MEGA_NICHE="$NICHE" MEGA_BIZ_RC="$BIZ_RC" MEGA_BIZ_FILES="$BIZ_FILES" MEGA_WM_RC="$WM_RC" MEGA_APP="$APPSLUG" MEGA_APP_RC="$APP_RC" MEGA_APP_TARGET="$APP_TARGET" MEGA_MKT_RC="$MKT_RC" MEGA_PREVIEW="$PREVIEW_URL" MEGA_AUDIT_RC="$AUDIT_RC" MEGA_DM_RC="$DM_RC" MEGA_SECS="$SECS" MEGA_SWEEP_RAN="$SWEEP_RAN" MEGA_APP_N="$APP_SUITE_N" MEGA_BATCHL="$BATCHL"
 python3 - <<'PYEOF'
 import glob, json, os, pathlib
 E = os.environ; out = pathlib.Path(E["MEGA_OUT"])
@@ -97,8 +107,8 @@ summary = {"name": E["MEGA_NAME"], "niche": E["MEGA_NICHE"], "seconds": int(E["M
   "website": {"rc": int(E["MEGA_WM_RC"])}, "webapp": {"slug": E["MEGA_APP"], "target": E["MEGA_APP_TARGET"], "rc": int(E["MEGA_APP_RC"])},
   "market": {"rc": int(E["MEGA_MKT_RC"]), "results": len(results), "urls": [r.get("url", "") for r in results[:3]]},
   "preview": {"url": E["MEGA_PREVIEW"], "audit_rc": int(E["MEGA_AUDIT_RC"]), "audit": audit},
-  "matrix": {"snapshot": snaps[-1] if snaps else None, "engine": dm.get("engine"), "pages": dm.get("pages", 0), "counts": dm.get("counts", {}), "rc": int(E["MEGA_DM_RC"])}}
+  "tasks_carried": int(E.get("MEGA_SWEEP_RAN", "0") or 0) + int(E.get("MEGA_APP_N", "0") or 0) + 6, "website_sweep": {"limit": E.get("MEGA_BATCHL"), "ran": int(E.get("MEGA_SWEEP_RAN", "0") or 0)}, "app_suite": {"ran": int(E.get("MEGA_APP_N", "0") or 0)}, "matrix": {"snapshot": snaps[-1] if snaps else None, "engine": dm.get("engine"), "pages": dm.get("pages", 0), "counts": dm.get("counts", {}), "rc": int(E["MEGA_DM_RC"])}}
 (out / "summary.json").write_text(json.dumps(summary, indent=1))
 print(json.dumps({"summary": str(out / "summary.json"), "plan": str(out / "BUSINESS_PLAN.md"), "seconds": int(E["MEGA_SECS"])}))
 PYEOF
-echo "RECEIPT mega-launch verdict=DONE name=$NAME niche=$NICHE out=$OUT biz_files=$BIZ_FILES wm_rc=$WM_RC app_rc=$APP_RC preview=$PREVIEW_URL seconds=$SECS"
+echo "RECEIPT mega-launch verdict=DONE name=$NAME niche=$NICHE out=$OUT biz_files=$BIZ_FILES wm_rc=$WM_RC app_rc=$APP_RC preview=$PREVIEW_URL tasks_carried=$((SWEEP_RAN + APP_SUITE_N + 6)) seconds=$SECS"

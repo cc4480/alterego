@@ -2,7 +2,7 @@
 # name: local-web-mega-batch
 # description: MEGA genre batch runner: run a whole codemode library genre at once (e.g. cybersecurity/parrot-top1000 = 1001 Parrot tools, website = 2000 templates, research, business, app-creation) in parallel with per-script timeouts, safe-tier filtering, stratified sampling, and one compact summary. No hunting through 100k scripts - pick a genre, run everything.
 # steps: resolve genre dir -> header tier filter (safe read-only/audit/check unless --live) -> stratified sample to --limit -> parallel subprocess runs (timeout each) -> results.jsonl + summary.json -> RECEIPT
-# args: GENRE (dir under library, nested path, or root prefix e.g. parrot), --limit N (0=all, default 0), --parallel P (default 10), --timeout S per script (default 15), --target T (passed as $1; omit for script defaults e.g. localhost/.), --live (include mutating/network tiers; authorized targets only), --out-dir DIR
+# args: GENRE (dir under library, nested path, or root prefix e.g. parrot), --limit N (default 100 tasks minimum per mega run, 0=all), --parallel P (default 10), --timeout S per script (default 15), --target T (passed as $1; omit for script defaults e.g. localhost/.), --live (include mutating/network tiers; authorized targets only), --out-dir DIR
 # output: DIR/results.jsonl + DIR/summary.json; stdout is summary lines + one RECEIPT mega-batch verdict=... genre=... ran=... pass=... fail=... seconds=...
 # failure: verdict=FAIL only if genre unresolved or zero scripts ran; per-script failures counted, batch continues
 # tier: network-read
@@ -12,7 +12,7 @@
 #        mega-batch.sh research --limit 25 --target /tmp/site
 # instructions: Full task one command. Default SAFE tiers only; --live + explicit --target for authorized active runs. Localhost defaults are safe.
 set -u
-GENRE=""; LIMIT=0; PAR=10; TMO=15; TARGET=""; LIVE=0; OUTDIR=""
+GENRE=""; LIMIT=100; PAR=10; TMO=15; TARGET=""; LIVE=0; OUTDIR=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --limit) LIMIT="${2:-0}"; shift 2;;
