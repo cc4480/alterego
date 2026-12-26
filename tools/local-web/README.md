@@ -412,3 +412,15 @@ re-signed (53 pins, 29 local-web), host restarted. Outer cm
 execute verified: mega-launch (2.6s no-search), mega-pentest
 8/8 in 1.1s, mega-rea ran 4 (1 pass 3 fail at 20s timeouts).
 ALL_LOCALWEB_OK true.
+Genre template coverage (2026-12-26): all 52 library genre dirs
+(~2000 templated scripts each: audit/check/report variants, plus
+creation suites in app-creation 800, agent-panels 200, mobile-apps
+100, creation-named sets in construction/energy/gaming/technical,
+website scaffold mode 2000, business-in-a-box 697-file template)
+now have a mega-<genre> wrapper (56 mega-* scripts total in
+library). Registration chain: build_batch_scripts.py (batch+ucp)
+-> merge_catalog.py (lib catalog from catalog-build/shards) ->
+promote_lock.mjs (70 local-web pins) -> restart-host.sh. Outer
+executes verified for mega-legal and mega-devices (platform
+subdirs android/iphone/linux/macos/windows, ownership-gated:
+AUTHORIZED_DEVICE=1 + owned export path).
